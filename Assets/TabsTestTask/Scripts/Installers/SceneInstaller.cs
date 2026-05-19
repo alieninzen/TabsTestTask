@@ -5,23 +5,22 @@ using Zenject;
 
 public class SceneInstaller : MonoInstaller
 {
-  
-
     [Header("Configs")]
     [SerializeField] private ClickerConfig clickerConfig;
-    [Header("Managers")]
-    [SerializeField] private DogManager dogManager;
+    [Header("Views")]
+    [SerializeField] private DogView dogManager;
+    [SerializeField] private WeatherView weatherView;
     [SerializeField] private EffectsPoolManager effectsPoolManager;
     [Header("Global UI")]
     [SerializeField] private NavigationMenu navigationMenu;
     [SerializeField] private GlobalPreloader globalPreloader;
     public override void InstallBindings()
     {
-        Container.Bind<ICoroutineRunner>().To<CoroutineRunner>().FromNewComponentOnNewGameObject().AsSingle();
+        //---tabs
         Container.Bind<NavigationController>().AsSingle();
         Container.BindInstance(navigationMenu).AsSingle();
 
-        //--web
+        //---web
         Container.BindInterfacesAndSelfTo<WebRequestQueue>().AsSingle();
         Container.BindInstance(globalPreloader).AsSingle();
 
@@ -30,10 +29,17 @@ public class SceneInstaller : MonoInstaller
         Container.Bind<DogListController>().AsSingle();
         Container.BindInstance(dogManager).AsSingle();
 
+        //---weather
+        Container.Bind<WeatherApiService>().AsSingle();
+        Container.BindInterfacesAndSelfTo<WeatherController>().AsSingle();
+        Container.BindInstance(weatherView).AsSingle();
+
         //---clicker
         Container.BindInstance(clickerConfig).AsSingle();
         Container.BindInterfacesAndSelfTo<ClickerController>().AsSingle().NonLazy();
 
+        //---
         Container.BindInstance(effectsPoolManager).AsSingle();
+        Container.Bind<ICoroutineRunner>().To<CoroutineRunner>().FromNewComponentOnNewGameObject().AsSingle();
     }
 }

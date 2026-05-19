@@ -4,7 +4,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using Zenject;
 
-public class ClickManager : MonoBehaviour
+public class ClickView : MonoBehaviour
 {
     [Header("UI Counters")]
     [SerializeField] private Text currencyText;

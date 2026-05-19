@@ -1,7 +1,7 @@
 using System;
 using System.Collections;
 using UnityEngine;
-using WeatherInfo; 
+using WeatherInfo;
 using Zenject;
 
 public class WeatherController : IInitializable, IDisposable
@@ -12,11 +12,10 @@ public class WeatherController : IInitializable, IDisposable
 
     private Coroutine _pollingCoroutine;
 
-    // События для UI представления (WeatherView)
-    public event Action<WeatherPeriod> OnWeatherUpdated;
+    public event Action<WeatherPeriod, Sprite> OnWeatherUpdated;
     public event Action<string> OnWeatherLoadError;
 
-    // Инжектим зависимости через конструктор
+
     public WeatherController(
         WeatherApiService apiService,
         NavigationController navigationController,
@@ -29,20 +28,15 @@ public class WeatherController : IInitializable, IDisposable
 
     public void Initialize()
     {
-        // Подписываемся на смену вкладок в системе навигации
         _navigationController.OnTabChanged += HandleTabChanged;
     }
 
     public void Dispose()
     {
-        // Обязательно отписываемся при уничтожении контекста, чтобы избежать утечек памяти
         _navigationController.OnTabChanged -= HandleTabChanged;
         StopPolling();
     }
 
-    /// <summary>
-    /// Реагирует на переключение вкладок в игре.
-    /// </summary>
     private void HandleTabChanged(TabType activeTab)
     {
         if (activeTab == TabType.Weather)
@@ -55,18 +49,12 @@ public class WeatherController : IInitializable, IDisposable
         }
     }
 
-    /// <summary>
-    /// Запускает бесконечный цикл запросов погоды.
-    /// </summary>
     private void StartPolling()
     {
-        StopPolling(); // На всякий случай гасим старый запуск перед новым
+        StopPolling();
         _pollingCoroutine = _coroutineRunner.StartExtensionCoroutine(WeatherPollingRoutine());
     }
 
-    /// <summary>
-    /// Останавливает генерацию новых запросов погоды.
-    /// </summary>
     private void StopPolling()
     {
         if (_pollingCoroutine != null)
@@ -76,20 +64,31 @@ public class WeatherController : IInitializable, IDisposable
         }
     }
 
-    /// <summary>
-    /// Корутина-таймер, которая пушит запросы в очередь раз в 5 секунд.
-    /// </summary>
     private IEnumerator WeatherPollingRoutine()
     {
         while (true)
         {
-            // Отправляем запрос в общую очередь
             _apiService.GetWeatherForecast(
-                onSuccess: (period) => OnWeatherUpdated?.Invoke(period),
-                onError: (error) => OnWeatherLoadError?.Invoke(error)
+                onSuccess: (period) =>
+                {
+                    _apiService.DownloadWeatherIcon(
+                            period.icon,
+                            onSuccess: (sprite) =>
+                            {
+                                OnWeatherUpdated?.Invoke(period, sprite);
+                            },
+                            onError: (error) =>
+                            {
+                                OnWeatherLoadError?.Invoke($"Icon error: {error}");
+                            }
+                        );
+                },
+                onError: (error) =>
+                {
+                    OnWeatherLoadError?.Invoke($"Forecast error: {error}");
+                }
             );
 
-            // Ждем строго 5 секунд реального времени перед следующей итерацией
             yield return new WaitForSeconds(5f);
         }
     }

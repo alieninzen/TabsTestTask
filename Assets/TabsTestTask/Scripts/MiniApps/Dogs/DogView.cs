@@ -4,7 +4,7 @@ using UnityEngine.UI;
 using DogInfo;
 using Zenject;
 
-public class DogManager : MonoBehaviour
+public class DogView : MonoBehaviour
 {
     [Header("Layout")]
     [SerializeField] private Transform listContainer;

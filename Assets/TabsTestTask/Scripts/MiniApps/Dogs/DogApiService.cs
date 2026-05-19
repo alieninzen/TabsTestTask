@@ -17,7 +17,6 @@ public class DogApiService
     {
         string url = $"{BaseUrl}/breeds?page[size]=10";
 
-        // Используем фабрику CreateText
         NetworkRequest request = NetworkRequest.CreateText(
             url,
             onSuccessStr: (response) =>
@@ -42,7 +41,6 @@ public class DogApiService
     {
         string url = $"{BaseUrl}/facts?limit=1";
 
-        // Используем фабрику CreateText
         NetworkRequest request = NetworkRequest.CreateText(
             url,
             onSuccessStr: (response) =>

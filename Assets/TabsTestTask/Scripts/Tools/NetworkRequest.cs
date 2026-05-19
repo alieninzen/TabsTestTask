@@ -10,7 +10,6 @@ public class NetworkRequest
     public bool IsCancelled { get; private set; }
     public UnityWebRequest ActiveWebRequest { get; set; }
 
-    // ОСТАВЛЯЕМ ТОЛЬКО ОДИН КОНСТРУКТОР — для сырых байт (картинки, текстуры и т.д.)
     public NetworkRequest(string url, Action<byte[]> onSuccess, Action<string> onError)
     {
         Url = url;
@@ -18,10 +17,9 @@ public class NetworkRequest
         OnError = onError;
     }
 
-    // СТАТИЧЕСКАЯ ФАБРИКА — Для текстовых запросов (JSON, строки). Железно исключает конфликты!
+
     public static NetworkRequest CreateText(string url, Action<string> onSuccessStr, Action<string> onError)
     {
-        // Конвертируем байты в строку прямо здесь при выполнении
         Action<byte[]> byteCallback = (byteData) =>
         {
             try
@@ -42,7 +40,6 @@ public class NetworkRequest
             }
         };
 
-        // Возвращаем честный объект через единственный конструктор
         return new NetworkRequest(url, byteCallback, onError);
     }
 

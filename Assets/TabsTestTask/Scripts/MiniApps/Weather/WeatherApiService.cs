@@ -12,7 +12,6 @@ public class WeatherApiService
         _requestQueue = requestQueue;
     }
 
-    // 1. Запрос JSON-а (Используем фабрику CreateText)
     public void GetWeatherForecast(Action<WeatherPeriod> onSuccess, Action<string> onError)
     {
         NetworkRequest request = NetworkRequest.CreateText(
@@ -42,7 +41,6 @@ public class WeatherApiService
         _requestQueue.EnqueueRequest(request);
     }
 
-    // 2. Запрос картинки (Используем обычный конструктор на байтах)
     public void DownloadWeatherIcon(string url, Action<Sprite> onSuccess, Action<string> onError)
     {
         if (string.IsNullOrEmpty(url))
