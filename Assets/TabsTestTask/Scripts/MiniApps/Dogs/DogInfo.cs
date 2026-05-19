@@ -24,7 +24,6 @@ namespace DogInfo
         public string description;
     }
 
-    // --- Для случайного факта (/v2/facts) ---
     [Serializable]
     public class FactResponse
     {
@@ -42,6 +41,6 @@ namespace DogInfo
     [Serializable]
     public class FactAttributes
     {
-        public string body; // Здесь лежит сам текст факта
+        public string body;
     }
 }

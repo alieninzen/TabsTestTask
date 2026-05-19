@@ -1,66 +1,75 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
-using DogInfo; 
+using DogInfo;
 using Zenject;
 
 public class DogManager : MonoBehaviour
 {
     [Header("Layout")]
     [SerializeField] private Transform listContainer;
-    [SerializeField] private GameObject breedElementPrefab; // Префаб с компонентом DogBreedElement
-
-    [Header("Preloaders")]
-    [SerializeField] private GameObject globalPreloader; // Общий прелоадер на всю вкладку
+    [SerializeField] private GameObject breedElementPrefab;
 
     [Header("Popup UI")]
     [SerializeField] private GameObject popupPanel;
     [SerializeField] private Text popupText;
     [SerializeField] private Button closePopupButton;
 
-    private DogListController controller;
-    private readonly List<DogBreedElement> spawnedElements = new List<DogBreedElement>();
+    private DogListController _controller;
+    private GlobalPreloader _globalPreloader;
+    private readonly List<DogBreedElement> _spawnedElements = new List<DogBreedElement>();
 
     [Inject]
-    public void Construct(DogListController controller)
+    public void Construct(DogListController controller, GlobalPreloader globalPreloader)
     {
-        this.controller = controller;
+        _controller = controller;
+        _globalPreloader = globalPreloader;
     }
 
     private void Awake()
     {
-    //    closePopupButton.onClick.AddListener(HidePopup);
-       // popupPanel.SetActive(false);
-        if (globalPreloader != null) globalPreloader.SetActive(false);
+        closePopupButton.onClick.AddListener(HidePopup);
+        popupPanel.SetActive(false);
     }
 
     private void OnEnable()
     {
-        // 1. Включаем ОБЩИЙ прелоадер, так как пошла загрузка списка
-        if (globalPreloader != null) globalPreloader.SetActive(true);
+        if (_globalPreloader != null)
+        {
+            _globalPreloader.Show(transform);
+        }
 
-        controller.OnBreedsLoaded += DisplayBreeds;
-        controller.OnFactReceived += ShowPopup;
-        controller.OnGlobalError += HandleGlobalError;
-        controller.OnLocalError += HandleLocalError;
+        _controller.OnBreedsLoaded += DisplayBreeds;
+        _controller.OnFactReceived += ShowPopup;
+        _controller.OnGlobalError += HandleGlobalError;
+        _controller.OnLocalError += HandleLocalError;
 
-        controller.HandleTabOpened();
+        _controller.HandleTabOpened();
     }
 
     private void OnDisable()
     {
-        controller.OnBreedsLoaded -= DisplayBreeds;
-        controller.OnFactReceived -= ShowPopup;
-        controller.OnGlobalError -= HandleGlobalError;
-        controller.OnLocalError -= HandleLocalError;
+        _controller.OnBreedsLoaded -= DisplayBreeds;
+        _controller.OnFactReceived -= ShowPopup;
+        _controller.OnGlobalError -= HandleGlobalError;
+        _controller.OnLocalError -= HandleLocalError;
+
+        if (_globalPreloader != null && _globalPreloader.transform.parent == transform)
+        {
+            _globalPreloader.Hide();
+        }
 
         ClearList();
     }
 
     private void DisplayBreeds(List<BreedData> breeds)
     {
-        // Выключаем ОБЩИЙ прелоадер — список успешно прилетел
-        if (globalPreloader != null) globalPreloader.SetActive(false);
+
+        if (_globalPreloader != null && _globalPreloader.transform.parent == transform)
+        {
+            _globalPreloader.Hide();
+        }
+
         ClearList();
         var dogIndex = 0;
         foreach (var breed in breeds)
@@ -71,7 +80,7 @@ public class DogManager : MonoBehaviour
             if (element != null)
             {
                 element.Setup(dogIndex, breed, OnElementClicked);
-                spawnedElements.Add(element);
+                _spawnedElements.Add(element);
                 dogIndex++;
             }
         }
@@ -79,18 +88,13 @@ public class DogManager : MonoBehaviour
 
     private void OnElementClicked(BreedData breed, DogBreedElement element)
     {
-      
-        // 2. Включаем ЛОКАЛЬНЫЙ прелоадер только у той кнопки, на которую нажали
         element.SetLoading(true);
-        controller.HandleBreedSelected(breed, element);
+        _controller.HandleBreedSelected(breed, element);
     }
 
     private void ShowPopup(string message, DogBreedElement element)
     {
-    
-        // Выключаем локальный прелоадер, так как запрос завершился
         if (element != null) element.SetLoading(false);
-        return;
         popupText.text = message;
         popupPanel.SetActive(true);
     }
@@ -102,7 +106,10 @@ public class DogManager : MonoBehaviour
 
     private void HandleGlobalError(string error)
     {
-        if (globalPreloader != null) globalPreloader.SetActive(false);
+        if (_globalPreloader != null && _globalPreloader.transform.parent == transform)
+        {
+            _globalPreloader.Hide();
+        }
         Debug.LogError($"[Global Load Error]: {error}");
     }
 
@@ -114,10 +121,10 @@ public class DogManager : MonoBehaviour
 
     private void ClearList()
     {
-        foreach (var element in spawnedElements)
+        foreach (var element in _spawnedElements)
         {
             if (element != null) Destroy(element.gameObject);
         }
-        spawnedElements.Clear();
+        _spawnedElements.Clear();
     }
 }

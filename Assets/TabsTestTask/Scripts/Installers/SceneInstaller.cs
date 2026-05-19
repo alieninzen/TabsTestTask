@@ -5,12 +5,16 @@ using Zenject;
 
 public class SceneInstaller : MonoInstaller
 {
-    [SerializeField] private NavigationMenu navigationMenu;
+  
 
     [Header("Configs")]
     [SerializeField] private ClickerConfig clickerConfig;
-    [SerializeField] private EffectsPoolManager effectsPoolManager;
+    [Header("Managers")]
     [SerializeField] private DogManager dogManager;
+    [SerializeField] private EffectsPoolManager effectsPoolManager;
+    [Header("Global UI")]
+    [SerializeField] private NavigationMenu navigationMenu;
+    [SerializeField] private GlobalPreloader globalPreloader;
     public override void InstallBindings()
     {
         Container.Bind<ICoroutineRunner>().To<CoroutineRunner>().FromNewComponentOnNewGameObject().AsSingle();
@@ -18,13 +22,12 @@ public class SceneInstaller : MonoInstaller
         Container.BindInstance(navigationMenu).AsSingle();
 
         //--web
-        Container.Bind<IWebRequestQueue>().To<WebRequestQueue>().AsSingle();
+        Container.BindInterfacesAndSelfTo<WebRequestQueue>().AsSingle();
+        Container.BindInstance(globalPreloader).AsSingle();
 
         //---dog
         Container.Bind<DogApiService>().AsSingle();
         Container.Bind<DogListController>().AsSingle();
-
-        // —сылку на DogListView тащим из инспектора (как и ClickerView)
         Container.BindInstance(dogManager).AsSingle();
 
         //---clicker

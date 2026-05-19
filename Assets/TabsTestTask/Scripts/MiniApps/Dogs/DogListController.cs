@@ -16,9 +16,6 @@ public class DogListController
         this.apiService = apiService;
     }
 
-    /// <summary>
-    /// Загрузка всей вкладки (использует общий прелоадер)
-    /// </summary>
     public void HandleTabOpened()
     {
         apiService.GetDogBreeds(
@@ -26,10 +23,6 @@ public class DogListController
             onError: (error) => OnGlobalError?.Invoke(error)
         );
     }
-
-    /// <summary>
-    /// Загрузка факта для конкретной собаки (включает локальный прелоадер)
-    /// </summary>
     public void HandleBreedSelected(BreedData breed, DogBreedElement element)
     {
         apiService.GetDogFact(

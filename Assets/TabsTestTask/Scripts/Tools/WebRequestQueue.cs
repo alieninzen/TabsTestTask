@@ -1,16 +1,36 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using UnityEngine;
 using UnityEngine.Networking;
+using Zenject;
 
-public class WebRequestQueue : IWebRequestQueue
+public class WebRequestQueue : IWebRequestQueue, IInitializable, IDisposable
 {
     private readonly ICoroutineRunner _coroutineRunner;
+    private readonly NavigationController _navigationController;
     private readonly Queue<NetworkRequest> _queue = new Queue<NetworkRequest>();
     private bool _isProcessing;
 
-    public WebRequestQueue(ICoroutineRunner coroutineRunner)
+    public WebRequestQueue(ICoroutineRunner coroutineRunner, NavigationController navigationController)
     {
         _coroutineRunner = coroutineRunner;
+        _navigationController = navigationController;
+    }
+
+    public void Initialize()
+    {
+        _navigationController.OnTabChanged += HandleTabChanged;
+    }
+
+    public void Dispose()
+    {
+        _navigationController.OnTabChanged -= HandleTabChanged;
+    }
+
+    private void HandleTabChanged(TabType newTab)
+    {
+        CancelAllRequests();
     }
 
     public void EnqueueRequest(NetworkRequest request)
@@ -23,6 +43,16 @@ public class WebRequestQueue : IWebRequestQueue
         }
     }
 
+    public void CancelAllRequests()
+    {
+        foreach (var request in _queue)
+        {
+            request.Cancel();
+        }
+
+        _queue.Clear();
+    }
+
     private IEnumerator ProcessQueueRoutine()
     {
         _isProcessing = true;
@@ -31,9 +61,7 @@ public class WebRequestQueue : IWebRequestQueue
         {
             NetworkRequest nextRequest = _queue.Dequeue();
 
-            // Если запрос был отменен, пока висел в очереди — просто пропускаем его
             if (nextRequest.IsCancelled) continue;
-
             yield return _coroutineRunner.StartExtensionCoroutine(SendRequestRoutine(nextRequest));
         }
 
@@ -42,18 +70,20 @@ public class WebRequestQueue : IWebRequestQueue
 
     private IEnumerator SendRequestRoutine(NetworkRequest request)
     {
+
         using (UnityWebRequest webRequest = UnityWebRequest.Get(request.Url))
         {
+            webRequest.SetRequestHeader("User-Agent", "UnityClickerWeatherApp/1.0");
             request.ActiveWebRequest = webRequest;
 
             yield return webRequest.SendWebRequest();
 
-            // Если за время ожидания ответа запрос отменили — игнорируем результат
             if (request.IsCancelled) yield break;
 
             if (webRequest.result == UnityWebRequest.Result.Success)
             {
-                request.OnSuccess?.Invoke(webRequest.downloadHandler.text);
+                byte[] rawData = webRequest.downloadHandler.data;
+                request.OnSuccess?.Invoke(rawData);
             }
             else
             {

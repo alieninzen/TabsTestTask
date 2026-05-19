@@ -15,7 +15,7 @@ public class DogBreedElement : MonoBehaviour
     private void Awake()
     {
         actionButton.onClick.AddListener(HandleClick);
-        SetLoading(false); // По умолчанию прелоадер скрыт
+        SetLoading(false);
     }
 
     public void Setup(int dogIndex, BreedData data, Action<BreedData, DogBreedElement> onClick)
@@ -31,7 +31,6 @@ public class DogBreedElement : MonoBehaviour
         {
             localPreloader.SetActive(isLoading);
         }
-        // Отключаем кнопку во время загрузки, чтобы нельзя было спамить кликами
         actionButton.interactable = !isLoading;
     }
 
