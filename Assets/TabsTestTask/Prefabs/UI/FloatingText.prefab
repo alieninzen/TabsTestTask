@@ -35,8 +35,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -19, y: 474}
-  m_SizeDelta: {x: 175.25146, y: 69.801025}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 279.5134, y: 138.1188}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8235751256149050782
 CanvasRenderer:
@@ -92,8 +92,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 82cb30ba3bb566b4f90e65266945d845, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  jumpDistance: 200
-  animationDuration: 0.8
+  jumpDistance: 35
+  animationDuration: 1.5
   moveEase: 6
   scaleEase: 27
   textLabel: {fileID: 6240952382374201657}

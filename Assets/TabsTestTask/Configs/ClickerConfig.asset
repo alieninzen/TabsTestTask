@@ -18,4 +18,7 @@ MonoBehaviour:
   autoClickInterval: 3
   energyRecoveryInterval: 10
   energyRecoveryAmount: 10
-  floatingTextPrefab: {fileID: 0}
+  passiveIncomeOnlyIfTabActive: 0
+  floatingTextPrefab: {fileID: 2002106379569385207, guid: 75a15ee2da966be4e8bc67fc677757a8, type: 3}
+  clickParticles: {fileID: 0}
+  clickSound: {fileID: 0}

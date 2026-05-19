@@ -1,5 +1,6 @@
 using DG.Tweening;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using Zenject;
 
@@ -7,19 +8,18 @@ public class ClickManager : MonoBehaviour
 {
     [Header("UI Counters")]
     [SerializeField] private Text currencyText;
-    [SerializeField] private ProgressBar energyProgressBar; 
+    [SerializeField] private ProgressBar energyProgressBar;
 
     [Header("Click Button")]
     [SerializeField] private Button clickButton;
 
     [Header("VFX & Audio")]
     [SerializeField] private AudioSource audioSource;
-   // [SerializeField] private Transform uiCanvasTransform; // Родитель для спавна взлетающего текста
 
     private ClickerController clickerController;
     private ClickerConfig config;
     private EffectsPoolManager effectsPoolManager;
-
+    private Vector3? clickPosition = null;
     [Inject]
     public void Construct(
             ClickerController clickerController,
@@ -38,13 +38,23 @@ public class ClickManager : MonoBehaviour
         clickerController.OnEnergyChanged += UpdateEnergyUI;
         clickerController.OnAutoClickTriggered += PlayVFX; // Автоклик вызывает тот же VFX
 
-        clickButton.onClick.AddListener(OnButtonClick);
-
+        var eventHandler = clickButton.GetComponent<UIEventHandler>();
+        if (eventHandler == null)
+        {
+            eventHandler = clickButton.gameObject.AddComponent<UIEventHandler>();
+        }
+        eventHandler.OnElementClick += OnButtonPointerClick;
         // Инициализируем стартовый интерфейс
         UpdateCurrencyUI(clickerController.Currency);
         UpdateEnergyUI(clickerController.Energy, config.MaxEnergy);
     }
-
+    private void OnButtonPointerClick(PointerEventData eventData)
+    {
+        Debug.Log("click");
+        if (clickButton != null && !clickButton.interactable) return;
+        clickPosition = Helpers.GetClickWorldPositionViaCamera(eventData);
+        OnButtonClick();
+    }
     private void OnButtonClick()
     {
         // Передаем клик в контроллер
@@ -67,13 +77,6 @@ public class ClickManager : MonoBehaviour
 
     private void PlayVFX()
     {
-        // 4.1 Партиклы разлета частиц
-      /*  if (clickParticles != null)
-        {
-            clickParticles.Stop();
-            clickParticles.Play();
-        }*/
-
         // 4.3 Визуальный отыгрыш самой кнопки (сжатие и возврат масштаба туда-обратно)
         if (clickButton != null)
         {
@@ -85,11 +88,15 @@ public class ClickManager : MonoBehaviour
                 clickButton.transform.DOScale(1.0f, 0.1f).SetEase(Ease.OutBack);
             });
         }
-
+        if (clickPosition != null)
+        {
+            effectsPoolManager.SpawnClickParticles(clickPosition);
+            clickPosition = null;
+        }
         // 4.4 Звуковое сопровождение
         if (audioSource != null)
         {
-            audioSource.Play();
+            audioSource.PlayOneShot(config.ClickSound);
         }
 
         // 4.2 Анимация полета единицы валюты наверх

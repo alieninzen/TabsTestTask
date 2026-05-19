@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 public static class Helpers
 {
@@ -24,5 +25,18 @@ public static class Helpers
 
         // Convert the local position to a world position using the parent's transformation
         return rectTransform.parent.TransformPoint(localSpawnPos);
+    }
+
+    public static Vector3 GetClickWorldPositionViaCamera(PointerEventData eventData)
+    {
+        // Ѕерем камеру, котора€ прив€зана к событию клика UI (или Camera.main)
+        Camera uiCamera = eventData.pressEventCamera != null ? eventData.pressEventCamera : Camera.main;
+
+        if (uiCamera == null) return eventData.position;
+
+        // ¬ектор экрана: X и Y берем из клика, а Z Ч это дистанци€ от камеры до плоскости UI
+        Vector3 screenPoint = new Vector3(eventData.position.x, eventData.position.y, 10f);
+
+        return uiCamera.ScreenToWorldPoint(screenPoint);
     }
 }
