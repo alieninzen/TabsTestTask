@@ -8,7 +8,6 @@ public class UIEventHandler : MonoBehaviour, IPointerClickHandler
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        // ѕробрасываем событие дальше всем, кому интересно
         OnElementClick?.Invoke(eventData);
     }
 }

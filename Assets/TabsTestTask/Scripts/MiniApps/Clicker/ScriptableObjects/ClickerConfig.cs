@@ -5,7 +5,7 @@ public class ClickerConfig : ScriptableObject
 {
     [Header("Clicker Balance")]
     [SerializeField] private int maxEnergy = 1000;
-    [SerializeField] private int costPerAction = 1; // Цена и тапа, и автоклика
+    [SerializeField] private int costPerAction = 1;
     [SerializeField] private int rewardPerAction = 1;
 
     [Header("Timers")]
@@ -14,7 +14,7 @@ public class ClickerConfig : ScriptableObject
     [SerializeField] private int energyRecoveryAmount = 10;
     [SerializeField] private bool passiveIncomeOnlyIfTabActive = false;
     [Header("VFX Prefabs")]
-    [SerializeField] private FloatingText floatingTextPrefab; // Префаб текста "+1"
+    [SerializeField] private FloatingText floatingTextPrefab; 
     [SerializeField] private ParticleSystem clickParticles;
     [SerializeField] private AudioClip clickSound;
     public int MaxEnergy => maxEnergy;

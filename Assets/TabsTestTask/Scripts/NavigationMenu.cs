@@ -24,7 +24,6 @@ public class NavigationMenu : MonoBehaviour
 
     private NavigationController navigationController;
 
-    // Храним созданные кнопки, связывая их с типом вкладки
     private Dictionary<TabType, TabButton> spawnedButtons = new Dictionary<TabType, TabButton>();
 
     [Inject]
@@ -46,17 +45,12 @@ public class NavigationMenu : MonoBehaviour
         foreach (TabConfig tab in tabs)
         {
             if (tab.TabContent == null) continue;
-
-            // Спавним кнопку в контейнер навигации для каждой настроенной вкладки
             TabButton buttonInstance = Instantiate(tabButtonPrefab, container);
 
-            // Инициализируем кнопку, передавая ей тип и колбэк на клик
             buttonInstance.Initialize(tab.TabType, (selectedTab) =>
             {
                 navigationController.SelectTab(selectedTab);
             });
-
-            // Сохраняем ссылку на кнопку в словарь, чтобы легко обновлять её визуал
             spawnedButtons.Add(tab.TabType, buttonInstance);
         }
     }
@@ -65,14 +59,12 @@ public class NavigationMenu : MonoBehaviour
     {
         foreach (TabConfig tab in tabs)
         {
-            // 1. Управляем отображением контента (экранов)
             if (tab.TabContent != null)
             {
                 bool isContentActive = tab.TabType == activeTab;
                 tab.TabContent.SetActive(isContentActive);
             }
 
-            // 2. Управляем визуалом динамически созданной кнопки
             if (spawnedButtons.TryGetValue(tab.TabType, out TabButton tabButton))
             {
                 bool isButtonActive = tab.TabType == activeTab;

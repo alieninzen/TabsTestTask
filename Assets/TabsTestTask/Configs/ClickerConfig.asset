@@ -20,5 +20,5 @@ MonoBehaviour:
   energyRecoveryAmount: 10
   passiveIncomeOnlyIfTabActive: 0
   floatingTextPrefab: {fileID: 2002106379569385207, guid: 75a15ee2da966be4e8bc67fc677757a8, type: 3}
-  clickParticles: {fileID: 0}
-  clickSound: {fileID: 0}
+  clickParticles: {fileID: 6314230864601308891, guid: c3a462be422e1d140be37a2ce9b6265e, type: 3}
+  clickSound: {fileID: 8300000, guid: 4ca5674c726cb0945bc606e4a599290a, type: 3}

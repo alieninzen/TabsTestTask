@@ -10,16 +10,13 @@ public class ClickerController : IInitializable, IDisposable
     private readonly NavigationController navigationController;
 
     private Coroutine autoClickCoroutine;
-    private Coroutine energyRecoveryCoroutine;
-
-    // Состояние (бывшая Модель)
+    private Coroutine energyRecoveryCoroutine; 
     public int Currency { get; private set; }
     public int Energy { get; private set; }
 
-    // События для View
     public event Action<int> OnCurrencyChanged;
-    public event Action<int, int> OnEnergyChanged; // Передает current и max
-    public event Action OnAutoClickTriggered; // Сигнал для View, чтобы запустить VFX при автоклике
+    public event Action<int, int> OnEnergyChanged;
+    public event Action OnAutoClickTriggered;
 
     public ClickerController(
         ClickerConfig config,
@@ -30,15 +27,12 @@ public class ClickerController : IInitializable, IDisposable
         this.coroutineRunner = coroutineRunner;
         this.navigationController = navigationController;
 
-        Energy = config.MaxEnergy; // Изначально максимум энергии
+        Energy = config.MaxEnergy;
     }
 
     public void Initialize()
     {
-        // Подписываемся на навигацию, чтобы автоклик работал ТОЛЬКО на вкладке кликера
         navigationController.OnTabChanged += HandleTabChanged;
-
-        // Запускаем корутины
         StartLoop();
     }
 
@@ -47,9 +41,9 @@ public class ClickerController : IInitializable, IDisposable
         if (ConsumeEnergy(config.CostPerAction))
         {
             AddCurrency(config.RewardPerAction);
-            return true; // Успешный клик
+            return true; 
         }
-        return false; // Не хватило энергии
+        return false;
     }
 
     private void AddCurrency(int amount)
@@ -131,7 +125,7 @@ public class ClickerController : IInitializable, IDisposable
             if (ConsumeEnergy(config.CostPerAction))
             {
                 AddCurrency(config.RewardPerAction);
-                OnAutoClickTriggered?.Invoke(); // Говорим View: "Проиграй анимацию тапа"
+                OnAutoClickTriggered?.Invoke();
             }
         }
     }

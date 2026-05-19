@@ -20,7 +20,6 @@ public class FloatingText : MonoBehaviour
         this.onAnimationComplete = returnToPoolCallback;
         textLabel.text = text;
 
-        // Полный сброс перед анимацией
         animationSequence?.Kill();
         transform.DOKill();
         textLabel.DOKill();
@@ -28,13 +27,13 @@ public class FloatingText : MonoBehaviour
         transform.localScale = Vector3.zero;
         textLabel.color = new Color(textLabel.color.r, textLabel.color.g, textLabel.color.b, 1f);
 
-        // Запуск анимации
+  
         animationSequence = DOTween.Sequence();
         animationSequence
             .Join(transform.DOScale(1f, animationDuration * 0.2f).SetEase(scaleEase))
             .Join(transform.DOMoveY(transform.position.y + jumpDistance, animationDuration).SetEase(moveEase))
             .Join(textLabel.DOFade(0f, animationDuration))
-            .OnComplete(() => onAnimationComplete?.Invoke(this)); // Возвращаем в пул через экшен
+            .OnComplete(() => onAnimationComplete?.Invoke(this));
     }
 
     private void OnDestroy()

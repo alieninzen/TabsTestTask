@@ -13,7 +13,7 @@ public class ClickManager : MonoBehaviour
     [Header("Click Button")]
     [SerializeField] private Button clickButton;
 
-    [Header("VFX & Audio")]
+    [Header("Audio")]
     [SerializeField] private AudioSource audioSource;
 
     private ClickerController clickerController;
@@ -33,10 +33,9 @@ public class ClickManager : MonoBehaviour
 
     private void Start()
     {
-        // Подписки на контроллер
         clickerController.OnCurrencyChanged += UpdateCurrencyUI;
         clickerController.OnEnergyChanged += UpdateEnergyUI;
-        clickerController.OnAutoClickTriggered += PlayVFX; // Автоклик вызывает тот же VFX
+        clickerController.OnAutoClickTriggered += PlayVFX;
 
         var eventHandler = clickButton.GetComponent<UIEventHandler>();
         if (eventHandler == null)
@@ -44,20 +43,17 @@ public class ClickManager : MonoBehaviour
             eventHandler = clickButton.gameObject.AddComponent<UIEventHandler>();
         }
         eventHandler.OnElementClick += OnButtonPointerClick;
-        // Инициализируем стартовый интерфейс
         UpdateCurrencyUI(clickerController.Currency);
         UpdateEnergyUI(clickerController.Energy, config.MaxEnergy);
     }
     private void OnButtonPointerClick(PointerEventData eventData)
     {
-        Debug.Log("click");
         if (clickButton != null && !clickButton.interactable) return;
         clickPosition = Helpers.GetClickWorldPositionViaCamera(eventData);
         OnButtonClick();
     }
     private void OnButtonClick()
     {
-        // Передаем клик в контроллер
         bool isSuccess = clickerController.HandleClick();
         if (isSuccess)
         {
@@ -77,12 +73,10 @@ public class ClickManager : MonoBehaviour
 
     private void PlayVFX()
     {
-        // 4.3 Визуальный отыгрыш самой кнопки (сжатие и возврат масштаба туда-обратно)
         if (clickButton != null)
         {
             clickButton.transform.DOKill();
             clickButton.transform.localScale = Vector3.one;
-            // Сжимаем до 0.9 за 0.05 сек, затем возвращаем в 1.0 с легким отскоком
             clickButton.transform.DOScale(0.9f, 0.05f).OnComplete(() =>
             {
                 clickButton.transform.DOScale(1.0f, 0.1f).SetEase(Ease.OutBack);
@@ -93,13 +87,12 @@ public class ClickManager : MonoBehaviour
             effectsPoolManager.SpawnClickParticles(clickPosition);
             clickPosition = null;
         }
-        // 4.4 Звуковое сопровождение
-        if (audioSource != null)
+
+        if (audioSource != null&&audioSource.gameObject.activeInHierarchy)
         {
             audioSource.PlayOneShot(config.ClickSound);
         }
 
-        // 4.2 Анимация полета единицы валюты наверх
         SpawnFloatingText();
     }
 
