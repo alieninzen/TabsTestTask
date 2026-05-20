@@ -6,11 +6,16 @@ public class TabButton : MonoBehaviour
 {
     [SerializeField] private Button targetButton;
     [SerializeField] private Text tabLabel;
+    [SerializeField] private Image tabIcon;
 
     [Header("Visual Settings")]
     [SerializeField] private Color activeColor = Color.white;
     [SerializeField] private Color inactiveColor = Color.gray;
 
+    [SerializeField] private Sprite activeSprite;
+    [SerializeField] private Sprite inactiveSprite;
+
+    [SerializeField] private Image tabImage;
     private TabType tabType;
     private Action<TabType> onTabSelectedCallback;
 
@@ -18,9 +23,6 @@ public class TabButton : MonoBehaviour
     {
         tabType = type;
         onTabSelectedCallback = onSelected;
-
-        tabLabel.text = type.ToString();
-
         targetButton.onClick.AddListener(HandleClick);
     }
 
@@ -28,6 +30,8 @@ public class TabButton : MonoBehaviour
     {
         targetButton.interactable = !isActive;
         tabLabel.color = isActive ? activeColor : inactiveColor;
+        tabIcon.color = tabLabel.color;
+        tabImage.sprite = isActive ? activeSprite : inactiveSprite;
     }
 
     private void HandleClick()

@@ -9,22 +9,18 @@ public class NavigationMenu : MonoBehaviour
     public class TabConfig
     {
         [SerializeField] private TabType tabType;
+        [SerializeField] private TabButton tabButton;
         [SerializeField] private GameObject tabContent;
 
         public TabType TabType => tabType;
+        public TabButton TabButton => tabButton;
         public GameObject TabContent => tabContent;
     }
-
-    [Header("UI Elements")]
-    [SerializeField] private Transform container;
-    [SerializeField] private TabButton tabButtonPrefab;
 
     [Header("Tabs Configuration")]
     [SerializeField] private List<TabConfig> tabs;
 
     private NavigationController navigationController;
-
-    private Dictionary<TabType, TabButton> spawnedButtons = new Dictionary<TabType, TabButton>();
 
     [Inject]
     public void Construct(NavigationController navigationController)
@@ -35,23 +31,24 @@ public class NavigationMenu : MonoBehaviour
     private void Start()
     {
         navigationController.OnTabChanged += UpdateTabsVisual;
-
-        GenerateTabsAndButtons();
+        SetupStaticButtons();
         UpdateTabsVisual(navigationController.CurrentTab);
     }
 
-    private void GenerateTabsAndButtons()
+    private void SetupStaticButtons()
     {
         foreach (TabConfig tab in tabs)
         {
-            if (tab.TabContent == null) continue;
-            TabButton buttonInstance = Instantiate(tabButtonPrefab, container);
+            if (tab.TabButton == null)
+            {
+                Debug.LogWarning($"[NavigationMenu] there is no tab button for tab: {tab.TabType}");
+                continue;
+            }
 
-            buttonInstance.Initialize(tab.TabType, (selectedTab) =>
+            tab.TabButton.Initialize(tab.TabType, (selectedTab) =>
             {
                 navigationController.SelectTab(selectedTab);
             });
-            spawnedButtons.Add(tab.TabType, buttonInstance);
         }
     }
 
@@ -65,10 +62,10 @@ public class NavigationMenu : MonoBehaviour
                 tab.TabContent.SetActive(isContentActive);
             }
 
-            if (spawnedButtons.TryGetValue(tab.TabType, out TabButton tabButton))
+            if (tab.TabButton != null)
             {
                 bool isButtonActive = tab.TabType == activeTab;
-                tabButton.SetState(isButtonActive);
+                tab.TabButton.SetState(isButtonActive);
             }
         }
     }

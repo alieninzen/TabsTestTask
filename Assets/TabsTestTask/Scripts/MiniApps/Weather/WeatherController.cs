@@ -57,7 +57,8 @@ public class WeatherController : IInitializable, IDisposable
 
     private void StopPolling()
     {
-        if (_pollingCoroutine != null)
+        var runnerComponent = _coroutineRunner as MonoBehaviour;
+        if (runnerComponent!=null && _coroutineRunner != null && _pollingCoroutine != null)
         {
             _coroutineRunner.StopExtensionCoroutine(_pollingCoroutine);
             _pollingCoroutine = null;

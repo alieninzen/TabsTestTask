@@ -22,7 +22,7 @@ public class DogBreedElement : MonoBehaviour
     {
         breedData = data;
         onClickCallback = onClick;
-        breedNameText.text = (dogIndex+1).ToString()+"-"+data.attributes.name;
+        breedNameText.text = $"<color=#00D1E4>{dogIndex + 1}</color>   <color=white>{data.attributes.name}</color>";
     }
 
     public void SetLoading(bool isLoading)

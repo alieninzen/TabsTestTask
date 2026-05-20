@@ -62,7 +62,9 @@ public class WeatherView : MonoBehaviour
 
         if (weatherInfoText != null)
         {
-            weatherInfoText.text = $"{period.name} - {period.temperature}{period.temperatureUnit}";
+            string dayName = period.name.ToUpper();
+            string temperature = $"{period.temperature}{period.temperatureUnit}".ToUpper();
+            weatherInfoText.text = $"<color=white>{dayName}</color>\n<color=#00D2FF>{temperature}</color>";
         }
 
         if (weatherIcon != null && iconSprite != null)
